@@ -872,7 +872,8 @@
 
       async function startFallbackRecording() {
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-          if (el.liveTranscriptText) el.liveTranscriptText.textContent = 'Microfono non disponibile su questo browser.';
+          messages.push({ role: 'assistant', text: 'Microfono non supportato su questo browser o connessione non HTTPS.' });
+          renderMessages();
           return;
         }
         stopSpeech();
@@ -884,6 +885,10 @@
           isRecordingFallback = true;
           isListening = true;
           setOrbState('listening', 'In registrazione', 'Tocca di nuovo per inviare');
+          if (el.micBtn) {
+            el.micBtn.className = 'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-emerald-400 bg-emerald-500/25 text-base text-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.45)] animate-pulse';
+            el.micBtn.textContent = '⏹';
+          }
           if (el.liveTranscriptText) el.liveTranscriptText.textContent = 'Sto registrando... tocca il microfono per inviare.';
 
           // VU-Meter sul flusso già aperto
@@ -911,15 +916,25 @@
           mediaRecorder.onstop = () => {
             isRecordingFallback = false;
             isListening = false;
+            if (el.micBtn) {
+              el.micBtn.className = 'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-base text-slate-200 transition hover:border-amberGold/50 hover:text-amberGold';
+              el.micBtn.textContent = '🎤';
+            }
             stopVuMeter();
             const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
             if (blob.size > 1500) sendAudioToGemini(blob);
             else setOrbState('idle', 'Pronto', 'Audio troppo breve');
           };
           mediaRecorder.start();
-        } catch {
+        } catch (err) {
           isRecordingFallback = false;
           isListening = false;
+          if (el.micBtn) {
+            el.micBtn.className = 'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-base text-slate-200 transition hover:border-amberGold/50 hover:text-amberGold';
+            el.micBtn.textContent = '🎤';
+          }
+          messages.push({ role: 'assistant', text: `Microfono bloccato (${err.name}): abilita il permesso nelle impostazioni del browser.` });
+          renderMessages();
           setOrbState('idle', 'Pronto', 'Permesso microfono negato');
         }
       }
@@ -990,10 +1005,10 @@
       }
 
       function startListening() {
-        if (!recognition || speechRecFailed) {
-          startFallbackRecording();
-          return;
-        }
+        // Forza sempre il microfono universale (getUserMedia + Gemini)
+        // così Opera, Safari/iPhone e Firefox chiedono subito il permesso e funzionano sempre.
+        startFallbackRecording();
+      }
         if (isListening || recognitionStarting) return;
         stopSpeech();
         try {
