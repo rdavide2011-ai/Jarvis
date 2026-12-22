@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="J.A.R.V.I.S." />
+  <meta name="theme-color" content="#06070a" />
+  <title>J.A.R.V.I.S. — Obsidian Spatial Interface</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#06070a',
+            amberGold: '#f5b95f',
+            amberDim: 'rgba(245, 185, 95, 0.14)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --orb-primary: #f5b95f;
+      --orb-secondary: #818cf8;
+      --orb-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(245, 185, 95, 0.12), transparent 36%),
+        radial-gradient(circle at 82% 84%, rgba(99, 102, 241, 0.12), transparent 40%),
+        #06070a;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: rgba(15, 18, 26, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Reattore / Orb fluido */
+    .plasma-wrap {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    @media (min-width: 1024px) {
+      .plasma-wrap {
+        width: 154px;
+        height: 154px;
+      }
+    }
+
+    .plasma-core {
+      width: 82px;
+      height: 82px;
+      border-radius: 42% 58% 54% 46% / 44% 48% 52% 56%;
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.58), transparent 34%),
+        conic-gradient(from 0deg, var(--orb-primary), var(--orb-secondary), rgba(52, 211, 153, 0.85), var(--orb-primary));
+      filter: blur(0.35px) drop-shadow(0 0 24px rgba(245, 185, 95, 0.35));
+      transform: scale(var(--orb-scale));
+      animation: morph 7s ease-in-out infinite, spinSlow 16s linear infinite;
+      transition: transform 0.08s ease-out, filter 0.3s ease;
+    }
+
+    @media (min-width: 1024px) {
+      .plasma-core {
+        width: 102px;
+        height: 102px;
+      }
+    }
+
+    .plasma-ring {
+      position: absolute;
+      inset: 6px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(245, 185, 95, 0.32);
+      animation: spinReverse 22s linear infinite;
+    }
+
+    .plasma-wrap.listening .plasma-core {
+      --orb-primary: #34d399;
+      --orb-secondary: #38bdf8;
+      filter: blur(0.25px) drop-shadow(0 0 32px rgba(52, 211, 153, 0.55));
+    }
+
+    .plasma-wrap.speaking .plasma-core {
+      --orb-primary: #f5b95f;
+      --orb-secondary: #f472b6;
+      filter: blur(0.25px) drop-shadow(0 0 34px rgba(245, 185, 95, 0.6));
+      animation: morph 3s ease-in-out infinite, spinSlow 8s linear infinite, speakPulse 0.9s ease-in-out infinite;
+    }
+
+    .plasma-wrap.thinking .plasma-core {
+      --orb-primary: #818cf8;
+      --orb-secondary: #c084fc;
+      filter: blur(0.25px) drop-shadow(0 0 30px rgba(129, 140, 248, 0.55));
+    }
+
+    @keyframes morph {
+      0%, 100% { border-radius: 42% 58% 54% 46% / 44% 48% 52% 56%; }
+      50% { border-radius: 58% 42% 46% 54% / 56% 42% 58% 44%; }
+    }
+
+    @keyframes spinSlow {
+      to { rotate: 360deg; }
+    }
+
+    @keyframes spinReverse {
+      to { rotate: -360deg; }
+    }
+
+    @keyframes speakPulse {
+      0%, 100% { scale: 1; }
+      50% { scale: 1.09; }
+    }
+
+    /* Scrollbar discreta */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amberGold/30 selection:text-white">
+  <div class="mx-auto flex min-h-[100dvh] max-w-7xl flex-col gap-2.5 p-2.5 sm:gap-4 sm:p-5">
+    <!-- HEADER -->
+    <header class="glass-panel flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 sm:flex-wrap sm:gap-3 sm:rounded-3xl sm:px-6 sm:py-3">
+      <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amberGold/35 bg-amberDim font-mono text-sm font-semibold text-amberGold sm:h-10 sm:w-10 sm:rounded-2xl">
+          J
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <h1 class="truncate text-sm font-semibold tracking-wider text-white sm:text-base">J.A.R.V.I.S.</h1>
+            <button id="modeBadgeBtn" type="button" class="shrink-0 cursor-pointer rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[9px] text-amberGold transition hover:border-amberGold/50 sm:px-2.5 sm:text-[10px]">
+              DEMO LOCALE
+            </button>
+          </div>
+          <p class="hidden truncate font-mono text-[11px] text-slate-400 sm:block">Davide • Diretto &amp; Pratico • Gemini</p>
+        </div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div class="hidden items-center gap-2 rounded-2xl border border-white/10 bg-black/30 px-3 py-1.5 font-mono text-xs text-slate-300 sm:flex">
+          <span id="hudClock">--:--:--</span>
+          <span class="text-white/20">|</span>
+          <span id="hudDate" class="text-slate-400">--/--/----</span>
+        </div>
+
+        <button id="ttsToggleBtn" type="button" title="Attiva/Disattiva risposta vocale" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-white/12 bg-white/5 text-xs text-slate-200 transition hover:border-amberGold/50 sm:h-auto sm:w-auto sm:gap-1.5 sm:rounded-2xl sm:px-3 sm:py-2">
+          <span id="ttsIconOn">🔊</span>
+          <span id="ttsIconOff" class="hidden">🔇</span>
+          <span class="hidden font-mono text-[11px] sm:inline">AUDIO</span>
+        </button>
+
+        <button id="handsFreeBtn" type="button" title="Modalità Vocale Continua" class="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-2.5 text-xs text-emerald-200 transition hover:bg-emerald-500/20 sm:h-auto sm:gap-2 sm:rounded-2xl sm:px-3.5 sm:py-2">
+          <span id="handsFreeDot" class="h-2 w-2 rounded-full bg-emerald-400/70"></span>
+          <span id="handsFreeLabel" class="font-mono text-[10px] font-medium sm:text-[11px]">LIVE</span>
+        </button>
+
+        <button id="stopSpeechBtn" type="button" title="Interrompi lettura vocale" class="hidden h-9 cursor-pointer items-center gap-1 rounded-xl border border-amberGold/60 bg-amberDim px-2.5 font-mono text-[10px] text-amberGold transition hover:bg-amberGold hover:text-black sm:h-auto sm:gap-1.5 sm:rounded-2xl sm:px-3 sm:py-2 sm:text-[11px]">
+          <span>■</span>
+          <span class="hidden sm:inline">STOP</span>
+        </button>
+
+        <button id="settingsBtn" type="button" title="Impostazioni" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-white/12 bg-white/5 font-mono text-xs text-slate-200 transition hover:border-white/30 sm:h-auto sm:w-auto sm:gap-1.5 sm:rounded-2xl sm:px-3 sm:py-2 sm:text-[11px]">
+          <span>⚙</span>
+          <span class="hidden sm:inline">CONFIG</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Avviso file:// -->
+    <div id="fileProtocolBanner" class="hidden items-center justify-between gap-3 rounded-2xl border border-amberGold/35 bg-amberGold/10 px-4 py-2 text-xs text-amber-100">
+      <p class="truncate">Aperto da <span class="font-mono">file://</span>: per usare il microfono su tutti i browser usa <span class="font-mono">python -m http.server 8080</span> (o HTTPS).</p>
+      <button id="dismissFileBanner" type="button" class="shrink-0 cursor-pointer font-mono text-[11px] underline">Chiudi</button>
+    </div>
+
+    <!-- TAB SWITCHER MOBILE -->
+    <nav class="glass-panel grid grid-cols-2 gap-1.5 rounded-2xl p-1.5 lg:hidden" aria-label="Vista mobile">
+      <button id="tabChatBtn" type="button" class="cursor-pointer rounded-xl bg-amberDim py-2 font-mono text-xs font-semibold text-amberGold transition">
+        CHAT &amp; VOCE
+      </button>
+      <button id="tabPanelBtn" type="button" class="cursor-pointer rounded-xl py-2 font-mono text-xs font-medium text-slate-400 transition hover:text-white">
+        REATTORE &amp; NOTE
+      </button>
+    </nav>
+
+    <!-- LAYOUT PRINCIPALE -->
+    <main class="grid flex-1 grid-cols-1 gap-2.5 sm:gap-4 lg:grid-cols-12">
+      <!-- COLONNA SINISTRA: REATTORE + AZIONI RAPIDE + NOTE -->
+      <aside id="controlPanel" class="glass-panel order-1 hidden flex-col justify-between gap-4 rounded-2xl p-4 sm:rounded-3xl sm:p-5 lg:col-span-4 lg:flex lg:gap-5">
+        <div class="flex flex-col items-center gap-3 pt-1">
+          <div id="plasmaOrb" class="plasma-wrap" title="Tocca per parlare">
+            <div class="plasma-ring"></div>
+            <div class="plasma-core"></div>
+          </div>
+          <div class="text-center">
+            <p id="orbStatus" class="font-mono text-xs font-semibold uppercase tracking-widest text-amberGold">Pronto</p>
+            <p id="orbSubStatus" class="mt-0.5 text-[11px] text-slate-400">Tocca il reattore o usa LIVE</p>
+          </div>
+
+          <div class="grid w-full grid-cols-2 gap-2 pt-1">
+            <button type="button" data-quick="Dammi il briefing di oggi" class="quick-cmd cursor-pointer rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-amberGold/40 hover:bg-amberDim">
+              Briefing
+            </button>
+            <button type="button" data-quick="Che ore sono?" class="quick-cmd cursor-pointer rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-amberGold/40 hover:bg-amberDim">
+              Ora esatta
+            </button>
+            <button type="button" data-quick="Imposta un timer da 1 minuto" class="quick-cmd cursor-pointer rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-amberGold/40 hover:bg-amberDim">
+              Timer 1 min
+            </button>
+            <button id="testVoiceBtn" type="button" class="cursor-pointer rounded-xl border border-amberGold/30 bg-amberDim px-3 py-2 text-xs font-medium text-amberGold transition hover:bg-amberGold hover:text-black">
+              Prova Voce
+            </button>
+          </div>
+        </div>
+
+        <!-- Note rapide persistenti (Memoria) -->
+        <div class="flex flex-1 flex-col gap-2 rounded-2xl border border-white/10 bg-black/25 p-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300">Memoria &amp; Note</h2>
+            <span id="notesCount" class="font-mono text-[10px] text-slate-400">0</span>
+          </div>
+          <div id="notesList" class="custom-scroll flex max-h-40 flex-col gap-1.5 overflow-y-auto pr-1 text-xs text-slate-300"></div>
+          <form id="noteForm" class="mt-auto flex gap-1.5">
+            <input id="noteInput" type="text" placeholder="Salva nella memoria..." class="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-base text-white placeholder:text-slate-500 focus:border-amberGold/50 focus:outline-none sm:text-xs" />
+            <button type="submit" class="cursor-pointer rounded-xl bg-amberDim px-3 py-2 text-xs font-semibold text-amberGold transition hover:bg-amberGold hover:text-black">+</button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- COLONNA DESTRA: CHAT + BANNER VOCE LIVE -->
+      <section id="chatPanel" class="glass-panel order-2 flex h-[calc(100dvh-134px)] min-h-[400px] flex-col overflow-hidden rounded-2xl sm:rounded-3xl lg:col-span-8 lg:h-[82vh]">
+        <!-- Banner Vocale Live -->
+        <div id="liveVoiceBanner" class="hidden flex-wrap items-center justify-between gap-2 border-b border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2.5 font-mono text-xs sm:flex-nowrap sm:gap-3 sm:px-5 sm:py-3">
+          <div class="flex min-w-0 flex-1 items-center gap-2">
+            <span class="h-2 w-2 shrink-0 animate-ping rounded-full bg-emerald-400 sm:h-2.5 sm:w-2.5"></span>
+            <span class="shrink-0 text-[10px] font-semibold text-emerald-300 sm:text-xs">LIVE</span>
+            <span id="liveTranscriptText" class="truncate text-[11px] text-emerald-50 sm:text-xs">In ascolto... parla pure.</span>
+          </div>
+          <div class="flex shrink-0 items-center gap-2.5 sm:gap-3">
+            <button id="forceListenBtn" type="button" class="cursor-pointer rounded-lg border border-emerald-300/40 bg-emerald-400/15 px-2.5 py-1 text-[10px] text-emerald-100 hover:bg-emerald-400/25 sm:text-[11px]">Parla ora</button>
+            <button id="exitHandsFreeBtn" type="button" class="cursor-pointer text-[11px] text-emerald-200 underline hover:text-white">Esci</button>
+          </div>
+        </div>
+
+        <!-- Messaggi -->
+        <div id="chatMessages" class="custom-scroll flex flex-1 flex-col gap-3 overflow-y-auto p-3.5 sm:p-5"></div>
+
+        <!-- Barra input -->
+        <form id="chatForm" class="flex items-center gap-2 border-t border-white/10 bg-black/30 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:p-3.5">
+          <button id="micBtn" type="button" title="Parla" class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-base text-slate-200 transition hover:border-amberGold/50 hover:text-amberGold">
+            🎤
+          </button>
+          <input id="userInput" type="text" placeholder="Scrivi o tocca il microfono..." autocomplete="off" class="h-11 min-w-0 flex-1 rounded-2xl border border-white/12 bg-white/5 px-4 text-base text-white placeholder:text-slate-500 focus:border-amberGold/50 focus:outline-none sm:text-sm" />
+          <button type="submit" class="h-11 shrink-0 cursor-pointer rounded-2xl bg-amberGold px-4 text-sm font-semibold text-black transition hover:bg-amber-300">
+            Invia
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALE IMPOSTAZIONI -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-5 sm:p-6">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">Configurazione J.A.R.V.I.S.</h2>
+        <button id="closeSettingsBtn" type="button" class="cursor-pointer rounded-xl border border-white/10 px-2.5 py-1 text-xs text-slate-300 hover:bg-white/10">✕</button>
+      </div>
+      <form id="settingsForm" class="flex flex-col gap-3.5 text-xs">
+        <div>
+          <label class="mb-1 block font-mono text-[11px] text-slate-400">Motore AI</label>
+          <select id="apiProvider" class="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2.5 text-base text-white sm:text-xs">
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI API</option>
+            <option value="demo">Demo Locale (Nessuna API Key)</option>
+          </select>
+        </div>
+
+        <div id="apiKeyGroup" class="hidden flex-col gap-3">
+          <div>
+            <label class="mb-1 block font-mono text-[11px] text-slate-400">API Key</label>
+            <input id="apiKeyInput" type="password" placeholder="Incolla la tua API key..." class="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2.5 text-base text-white sm:text-xs" />
+          </div>
+          <div>
+            <label class="mb-1 block font-mono text-[11px] text-slate-400">Modello</label>
+            <input id="apiModelInput" type="text" placeholder="gemini-3-flash-preview" class="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2.5 text-base text-white sm:text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1 block font-mono text-[11px] text-slate-400">Chiave ElevenLabs (opzionale, voce extra umana)</label>
+          <input id="elevenKeyInput" type="password" placeholder="Lascia vuoto per voce gratuita Google TTS" class="w-full rounded-xl border border-white/15 bg-slate-950 px-3 py-2.5 text-base text-white sm:text-xs" />
+        </div>
+
+        <div>
+          <label class="mb-1 block font-mono text-[11px] text-slate-400">Velocità voce (<span id="rateValue">1.0</span>x)</label>
+          <input id="voiceRateInput" type="range" min="0.8" max="1.3" step="0.05" value="1.0" class="w-full accent-amberGold" />
+        </div>
+
+        <div class="mt-2 flex justify-end gap-2">
+          <button id="cancelSettingsBtn" type="button" class="cursor-pointer rounded-xl border border-white/15 px-4 py-2 text-slate-300 hover:bg-white/10">Annulla</button>
+          <button type="submit" class="cursor-pointer rounded-xl bg-amberGold px-4 py-2 font-semibold text-black hover:bg-amber-300">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // PROFILO E MEMORIA PERSONALE DI DAVIDE (cablata nel codice)
+      // ============================================================
+      const DAVIDE_PROFILE = {
+        name: 'Davide',
+        role: 'Studente',
+        interests: 'Creare siti web, app e progetti usando l’AI',
+        goal: 'Usare Gemini al posto di Claude per tutto (studio, codice, app, siti web, idee)',
+        style: 'Diretto e pratico',
+        rule: 'Risposte corte: di’ solo le cose poche e importanti. Zero giri di parole, zero premesse inutili, zero muri di testo.',
+      };
+
+      const STORAGE_KEY = 'jarvis_obsidian_config_v3';
+      const NOTES_KEY = 'jarvis_obsidian_notes_v1';
+
+      const defaultConfig = {
+        provider: 'gemini',
+        apiKey: '',
+        model: 'gemini-3-flash-preview',
+        elevenKey: '',
+        voiceRate: 1.0,
+        ttsEnabled: true,
+      };
+
+      const loadConfig = () => {
+        try {
+          return { ...defaultConfig, ...(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}) };
+        } catch {
+          return { ...defaultConfig };
+        }
+      };
+
+      const saveConfig = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      const loadNotes = () => {
+        try {
+          return JSON.parse(localStorage.getItem(NOTES_KEY)) || [];
+        } catch {
+          return [];
+        }
+      };
+
+      let config = loadConfig();
+      let notes = loadNotes();
+      let messages = [
+        {
+          role: 'assistant',
+          text: 'Ciao Davide. Pronto: dimmi cosa ti serve.',
+        },
+      ];
+      let history = [];
+      let isListening = false;
+      let recognitionStarting = false;
+      let handsFreeMode = false;
+      let isSpeaking = false;
+      let currentAudio = null;
+      let activeMeterStream = null;
+      let meterFrame = null;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let isRecordingFallback = false;
+      let speechRecFailed = false;
+
+      function buildSystemPrompt() {
+        const memoryBlock = notes.length
+          ? `\nMemoria/Note salvate da Davide:\n- ${notes.slice(0, 15).join('\n- ')}`
+          : '';
+        return [
+          `Sei J.A.R.V.I.S., l'assistente AI personale di ${DAVIDE_PROFILE.name}.`,
+          `Profilo utente: ${DAVIDE_PROFILE.role}. Hobby: ${DAVIDE_PROFILE.interests}.`,
+          `Obiettivo: ${DAVIDE_PROFILE.goal}.`,
+          `Tono richiesto: ${DAVIDE_PROFILE.style}.`,
+          `REGOLA FONDAMENTALE: ${DAVIDE_PROFILE.rule} Se un argomento è lungo, dai subito la risposta essenziale e chiedi se vuole approfondire.`,
+          `Non usare markdown superfluo quando parli a voce.`,
+          memoryBlock,
+        ].join('\n');
+      }
+
+      const el = {
+        tabChatBtn: document.getElementById('tabChatBtn'),
+        tabPanelBtn: document.getElementById('tabPanelBtn'),
+        chatPanel: document.getElementById('chatPanel'),
+        controlPanel: document.getElementById('controlPanel'),
+        hudClock: document.getElementById('hudClock'),
+        hudDate: document.getElementById('hudDate'),
+        modeBadgeBtn: document.getElementById('modeBadgeBtn'),
+        ttsToggleBtn: document.getElementById('ttsToggleBtn'),
+        ttsIconOn: document.getElementById('ttsIconOn'),
+        ttsIconOff: document.getElementById('ttsIconOff'),
+        handsFreeBtn: document.getElementById('handsFreeBtn'),
+        handsFreeDot: document.getElementById('handsFreeDot'),
+        handsFreeLabel: document.getElementById('handsFreeLabel'),
+        stopSpeechBtn: document.getElementById('stopSpeechBtn'),
+        settingsBtn: document.getElementById('settingsBtn'),
+        fileProtocolBanner: document.getElementById('fileProtocolBanner'),
+        dismissFileBanner: document.getElementById('dismissFileBanner'),
+        plasmaOrb: document.getElementById('plasmaOrb'),
+        orbStatus: document.getElementById('orbStatus'),
+        orbSubStatus: document.getElementById('orbSubStatus'),
+        testVoiceBtn: document.getElementById('testVoiceBtn'),
+        notesList: document.getElementById('notesList'),
+        notesCount: document.getElementById('notesCount'),
+        noteForm: document.getElementById('noteForm'),
+        noteInput: document.getElementById('noteInput'),
+        liveVoiceBanner: document.getElementById('liveVoiceBanner'),
+        liveTranscriptText: document.getElementById('liveTranscriptText'),
+        forceListenBtn: document.getElementById('forceListenBtn'),
+        exitHandsFreeBtn: document.getElementById('exitHandsFreeBtn'),
+        chatMessages: document.getElementById('chatMessages'),
+        chatForm: document.getElementById('chatForm'),
+        userInput: document.getElementById('userInput'),
+        micBtn: document.getElementById('micBtn'),
+        settingsModal: document.getElementById('settingsModal'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+        settingsForm: document.getElementById('settingsForm'),
+        apiProvider: document.getElementById('apiProvider'),
+        apiKeyGroup: document.getElementById('apiKeyGroup'),
+        apiKeyInput: document.getElementById('apiKeyInput'),
+        apiModelInput: document.getElementById('apiModelInput'),
+        elevenKeyInput: document.getElementById('elevenKeyInput'),
+        voiceRateInput: document.getElementById('voiceRateInput'),
+        rateValue: document.getElementById('rateValue'),
+      };
+
+      // Orologio HUD
+      const updateClock = () => {
+        const now = new Date();
+        if (el.hudClock) el.hudClock.textContent = now.toLocaleTimeString('it-IT');
+        if (el.hudDate) el.hudDate.textContent = now.toLocaleDateString('it-IT');
+      };
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      // Stato visuale del reattore
+      const setOrbState = (state, label, sub = '') => {
+        el.plasmaOrb?.classList.remove('listening', 'speaking', 'thinking');
+        if (state && state !== 'idle') el.plasmaOrb?.classList.add(state);
+        if (el.orbStatus) el.orbStatus.textContent = label || 'Pronto';
+        if (el.orbSubStatus && sub) el.orbSubStatus.textContent = sub;
+      };
+
+      const updateModeBadge = () => {
+        if (!el.modeBadgeBtn) return;
+        const map = {
+          demo: 'DEMO LOCALE',
+          gemini: config.apiKey?.trim() ? 'GEMINI LIVE' : 'GEMINI (NO KEY)',
+          openai: config.apiKey?.trim() ? 'OPENAI LIVE' : 'OPENAI (NO KEY)',
+        };
+        el.modeBadgeBtn.textContent = map[config.provider] || 'DEMO LOCALE';
+      };
+
+      const updateAudioToggleUI = () => {
+        el.ttsIconOn?.classList.toggle('hidden', !config.ttsEnabled);
+        el.ttsIconOff?.classList.toggle('hidden', config.ttsEnabled);
+      };
+
+      function updateHandsFreeUI() {
+        const isDesktop = window.innerWidth >= 640;
+        if (handsFreeMode) {
+          if (el.handsFreeBtn) {
+            el.handsFreeBtn.className = 'flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-400 bg-emerald-500/25 px-2.5 text-xs text-emerald-100 transition shadow-[0_0_18px_rgba(52,211,153,0.28)] sm:h-auto sm:gap-2 sm:rounded-2xl sm:px-3.5 sm:py-2';
+          }
+          if (el.handsFreeDot) el.handsFreeDot.className = 'h-2 w-2 animate-pulse rounded-full bg-emerald-300';
+          if (el.handsFreeLabel) el.handsFreeLabel.textContent = isDesktop ? 'LIVE ON' : 'ON';
+          el.liveVoiceBanner?.classList.remove('hidden');
+          el.liveVoiceBanner?.classList.add('flex');
+        } else {
+          if (el.handsFreeBtn) {
+            el.handsFreeBtn.className = 'flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-2.5 text-xs text-emerald-200 transition hover:bg-emerald-500/20 sm:h-auto sm:gap-2 sm:rounded-2xl sm:px-3.5 sm:py-2';
+          }
+          if (el.handsFreeDot) el.handsFreeDot.className = 'h-2 w-2 rounded-full bg-emerald-400/70';
+          if (el.handsFreeLabel) el.handsFreeLabel.textContent = isDesktop ? 'VOCE LIVE' : 'LIVE';
+          el.liveVoiceBanner?.classList.add('hidden');
+          el.liveVoiceBanner?.classList.remove('flex');
+        }
+      }
+
+      // Render messaggi
+      const renderMessages = () => {
+        if (!el.chatMessages) return;
+        el.chatMessages.innerHTML = '';
+        messages.forEach((m) => {
+          const isUser = m.role === 'user';
+          const bubble = document.createElement('div');
+          bubble.className = isUser
+            ? 'ml-auto max-w-[85%] rounded-2xl rounded-br-sm border border-amberGold/30 bg-amberDim px-4 py-2.5 text-sm text-amber-50 sm:max-w-[75%]'
+            : 'mr-auto max-w-[88%] rounded-2xl rounded-bl-sm border border-white/10 bg-white/5 px-4 py-2.5 text-sm leading-relaxed text-slate-100 sm:max-w-[78%]';
+          bubble.textContent = m.text;
+          el.chatMessages.appendChild(bubble);
+        });
+        el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+      };
+
+      // Render note
+      const renderNotes = () => {
+        if (!el.notesList || !el.notesCount) return;
+        el.notesCount.textContent = notes.length;
+        el.notesList.innerHTML = '';
+        if (notes.length === 0) {
+          el.notesList.innerHTML = '<p class="py-2 text-center text-[11px] text-slate-500">Nessuna nota salvata.</p>';
+          return;
+        }
+        notes.forEach((note, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 rounded-xl border border-white/5 bg-white/5 px-2.5 py-1.5';
+          const span = document.createElement('span');
+          span.className = 'truncate';
+          span.textContent = note;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'cursor-pointer text-[10px] text-slate-400 hover:text-rose-300';
+          del.textContent = '✕';
+          del.onclick = () => {
+            notes.splice(idx, 1);
+            localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+            renderNotes();
+          };
+          row.append(span, del);
+          el.notesList.appendChild(row);
+        });
+      };
+
+      // Pulizia testo per sintesi vocale
+      function cleanTextForSpeech(text) {
+        return String(text || '')
+          .replace(/[*_`#>~]+/g, ' ')
+          .replace(/J\.A\.R\.V\.I\.S\./gi, 'Jarvis')
+          .replace(/\bTTS\b/g, 'sintesi vocale')
+          .replace(/\bAPI\b/g, 'A P I')
+          .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function splitTextIntoChunks(text, maxLen = 175) {
+        const cleaned = cleanTextForSpeech(text);
+        if (!cleaned) return [];
+        const sentences = cleaned.match(/[^.!?]+[.!?]*/g) || [cleaned];
+        const chunks = [];
+        let buf = '';
+        sentences.forEach((s) => {
+          const part = s.trim();
+          if (!part) return;
+          if ((buf + ' ' + part).trim().length <= maxLen) {
+            buf = (buf + ' ' + part).trim();
+          } else {
+            if (buf) chunks.push(buf);
+            buf = part.length > maxLen ? part.slice(0, maxLen) : part;
+          }
+        });
+        if (buf) chunks.push(buf);
+        return chunks;
+      }
+
+      const stopSpeech = () => {
+        isSpeaking = false;
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio = null;
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        el.stopSpeechBtn?.classList.add('hidden');
+        setOrbState('idle', 'Pronto', 'Tocca il reattore o usa LIVE');
+      };
+
+      function speakTextBrowser(text, onDone) {
+        if (!('speechSynthesis' in window)) {
+          onDone?.();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const chunks = splitTextIntoChunks(text, 180);
+        if (!chunks.length) {
+          onDone?.();
+          return;
+        }
+        const voices = window.speechSynthesis.getVoices();
+        const itVoice = voices.find((v) => v.lang.toLowerCase().startsWith('it')) || null;
+        let idx = 0;
+        const next = () => {
+          if (!isSpeaking || idx >= chunks.length) {
+            onDone?.();
+            return;
+          }
+          const u = new SpeechSynthesisUtterance(chunks[idx++]);
+          u.lang = 'it-IT';
+          u.rate = Number(config.voiceRate) || 1.0;
+          if (itVoice) u.voice = itVoice;
+          u.onend = next;
+          u.onerror = next;
+          window.speechSynthesis.speak(u);
+        };
+        next();
+      }
+
+      async function speakWithElevenLabs(text) {
+        const res = await fetch('https://api.elevenlabs.io/v1/text-to-speech/pNInz6obpgDQGcFmaJgB', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'xi-api-key': config.elevenKey.trim(),
+          },
+          body: JSON.stringify({
+            text: cleanTextForSpeech(text),
+            model_id: 'eleven_multilingual_v2',
+          }),
+        });
+        if (!res.ok) throw new Error('ElevenLabs error');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        return new Promise((resolve) => {
+          const audio = new Audio(url);
+          currentAudio = audio;
+          audio.onended = () => { URL.revokeObjectURL(url); resolve(); };
+          audio.onerror = () => { URL.revokeObjectURL(url); resolve(); };
+          audio.play().catch(resolve);
+        });
+      }
+
+      async function speakText(text) {
+        if (!config.ttsEnabled) return;
+        stopSpeech();
+        isSpeaking = true;
+        el.stopSpeechBtn?.classList.remove('hidden');
+        setOrbState('speaking', 'Risposta vocale', 'Sto parlando...');
+
+        const done = () => {
+          isSpeaking = false;
+          el.stopSpeechBtn?.classList.add('hidden');
+          setOrbState('idle', 'Pronto', 'Tocca il reattore o usa LIVE');
+          if (handsFreeMode) setTimeout(() => startListening(), 350);
+        };
+
+        try {
+          if (config.elevenKey && config.elevenKey.trim()) {
+            await speakWithElevenLabs(text);
+            done();
+          } else {
+            speakTextBrowser(text, done);
+          }
+        } catch {
+          speakTextBrowser(text, done);
+        }
+      }
+
+      // VU-Meter audio per animare il reattore mentre parli
+      async function startVuMeter() {
+        if (!navigator.mediaDevices?.getUserMedia) return;
+        try {
+          stopVuMeter();
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          activeMeterStream = stream;
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const src = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          const tick = () => {
+            if (!isListening) return;
+            analyser.getByteFrequencyData(data);
+            const avg = data.reduce((a, b) => a + b, 0) / data.length;
+            const scale = 1 + Math.min(avg / 140, 0.35);
+            document.documentElement.style.setProperty('--orb-scale', scale.toFixed(3));
+            meterFrame = requestAnimationFrame(tick);
+          };
+          tick();
+        } catch {}
+      }
+
+      function stopVuMeter() {
+        if (meterFrame) {
+          cancelAnimationFrame(meterFrame);
+          meterFrame = null;
+        }
+        if (activeMeterStream) {
+          activeMeterStream.getTracks().forEach((t) => t.stop());
+          activeMeterStream = null;
+        }
+        document.documentElement.style.setProperty('--orb-scale', '1');
+      }
+
+      // Risposta locale rapida (demo / comandi offline)
+      function getLocalReply(text) {
+        const q = text.toLowerCase();
+        if (q.includes('ore sono') || q.includes('ora')) {
+          return `Sono le ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}.`;
+        }
+        if (q.includes('briefing')) {
+          return `Ciao Davide. Sono le ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}. Hai ${notes.length} note in memoria.`;
+        }
+        if (q.includes('timer')) {
+          setTimeout(() => {
+            const msg = 'Timer da 1 minuto scaduto, Davide.';
+            messages.push({ role: 'assistant', text: msg });
+            renderMessages();
+            speakText(msg);
+          }, 60000);
+          return 'Timer da 1 minuto avviato.';
+        }
+        return 'Modalità demo attiva: inserisci la tua chiave Gemini in CONFIG per risposte reali.';
+      }
+
+      // Gestione invio messaggio testuale o vocale
+      async function handleUserMessage(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return;
+        messages.push({ role: 'user', text });
+        renderMessages();
+        setOrbState('thinking', 'Elaborazione...', 'Sto pensando...');
+
+        try {
+          let reply = '';
+          if (config.provider === 'gemini' && config.apiKey.trim()) {
+            const model = config.model.trim() || 'gemini-3-flash-preview';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.apiKey.trim())}`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+                contents: [...history.slice(-10), { role: 'user', parts: [{ text }] }],
+              }),
+            });
+            if (!res.ok) throw new Error(`Errore Gemini (${res.status})`);
+            const data = await res.json();
+            reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Nessuna risposta ricevuta.';
+            history.push(
+              { role: 'user', parts: [{ text }] },
+              { role: 'model', parts: [{ text: reply }] }
+            );
+          } else if (config.provider === 'openai' && config.apiKey.trim()) {
+            const res = await fetch('https://api.openai.com/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${config.apiKey.trim()}`,
+              },
+              body: JSON.stringify({
+                model: config.model.trim() || 'gpt-4o-mini',
+                messages: [
+                  { role: 'system', content: buildSystemPrompt() },
+                  { role: 'user', content: text },
+                ],
+              }),
+            });
+            if (!res.ok) throw new Error(`Errore OpenAI (${res.status})`);
+            const data = await res.json();
+            reply = data?.choices?.[0]?.message?.content || 'Nessuna risposta ricevuta.';
+          } else {
+            reply = getLocalReply(text);
+          }
+
+          messages.push({ role: 'assistant', text: reply });
+          renderMessages();
+          await speakText(reply);
+        } catch (err) {
+          messages.push({ role: 'assistant', text: `Errore: ${err.message}` });
+          renderMessages();
+          setOrbState('idle', 'Pronto', 'Riprova');
+        }
+      }
+
+      // Invio audio registrato direttamente a Gemini (fallback universale per Opera, Firefox, iOS Web App)
+      async function sendAudioToGemini(blob) {
+        if (config.provider !== 'gemini' || !config.apiKey.trim()) {
+          messages.push({
+            role: 'assistant',
+            text: 'Questo browser non ha la trascrizione vocale integrata: inserisci la chiave Gemini in CONFIG per usare il microfono universale.',
+          });
+          renderMessages();
+          setOrbState('idle', 'Pronto', 'Configura Gemini');
+          return;
+        }
+
+        messages.push({ role: 'user', text: '🎤 Messaggio vocale...' });
+        renderMessages();
+        setOrbState('thinking', 'Elaboro audio...', 'Sto ascoltando...');
+
+        try {
+          const base64Audio = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+          const mimeType = (blob.type || 'audio/webm').split(';')[0];
+          const model = config.model.trim() || 'gemini-3-flash-preview';
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.apiKey.trim())}`;
+
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+              contents: [
+                ...history.slice(-8),
+                {
+                  role: 'user',
+                  parts: [
+                    { text: 'Ascolta questo messaggio vocale di Davide e rispondi in modo diretto, pratico e breve.' },
+                    { inlineData: { mimeType, data: base64Audio } },
+                  ],
+                },
+              ],
+            }),
+          });
+
+          if (!res.ok) throw new Error(`Errore Gemini (${res.status})`);
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Non ho capito l’audio, riprova.';
+          history.push(
+            { role: 'user', parts: [{ text: '[Messaggio vocale di Davide]' }] },
+            { role: 'model', parts: [{ text: reply }] }
+          );
+          messages.push({ role: 'assistant', text: reply });
+          renderMessages();
+          await speakText(reply);
+        } catch (err) {
+          messages.push({ role: 'assistant', text: `Errore audio: ${err.message}` });
+          renderMessages();
+          setOrbState('idle', 'Pronto', 'Riprova');
+        }
+      }
+
+      async function startFallbackRecording() {
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+          if (el.liveTranscriptText) el.liveTranscriptText.textContent = 'Microfono non disponibile su questo browser.';
+          return;
+        }
+        stopSpeech();
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          activeMeterStream = stream;
+          recordedChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          isRecordingFallback = true;
+          isListening = true;
+          setOrbState('listening', 'In registrazione', 'Tocca di nuovo per inviare');
+          if (el.liveTranscriptText) el.liveTranscriptText.textContent = 'Sto registrando... tocca il microfono per inviare.';
+
+          // VU-Meter sul flusso già aperto
+          try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const src = ctx.createMediaStreamSource(stream);
+            const analyser = ctx.createAnalyser();
+            analyser.fftSize = 256;
+            src.connect(analyser);
+            const data = new Uint8Array(analyser.frequencyBinCount);
+            const tick = () => {
+              if (!isRecordingFallback) return;
+              analyser.getByteFrequencyData(data);
+              const avg = data.reduce((a, b) => a + b, 0) / data.length;
+              const scale = 1 + Math.min(avg / 140, 0.35);
+              document.documentElement.style.setProperty('--orb-scale', scale.toFixed(3));
+              meterFrame = requestAnimationFrame(tick);
+            };
+            tick();
+          } catch {}
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+          };
+          mediaRecorder.onstop = () => {
+            isRecordingFallback = false;
+            isListening = false;
+            stopVuMeter();
+            const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            if (blob.size > 1500) sendAudioToGemini(blob);
+            else setOrbState('idle', 'Pronto', 'Audio troppo breve');
+          };
+          mediaRecorder.start();
+        } catch {
+          isRecordingFallback = false;
+          isListening = false;
+          setOrbState('idle', 'Pronto', 'Permesso microfono negato');
+        }
+      }
+
+      function stopFallbackRecording() {
+        try {
+          if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+        } catch {
+          isRecordingFallback = false;
+          isListening = false;
+          stopVuMeter();
+        }
+      }
+
+      // Riconoscimento vocale (nativo + fallback automatico per tutti i browser)
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.lang = 'it-IT';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+          recognitionStarting = false;
+          isListening = true;
+          setOrbState('listening', 'In ascolto', 'Parla ora...');
+          if (el.liveTranscriptText) el.liveTranscriptText.textContent = 'In ascolto... parla pure.';
+          startVuMeter();
+        };
+
+        recognition.onresult = (e) => {
+          let finalText = '';
+          let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalText += t;
+            else interim += t;
+          }
+          if (el.liveTranscriptText && (finalText || interim)) {
+            el.liveTranscriptText.textContent = finalText || interim;
+          }
+          if (finalText.trim()) {
+            stopListening();
+            handleUserMessage(finalText.trim());
+          }
+        };
+
+        recognition.onerror = (e) => {
+          recognitionStarting = false;
+          isListening = false;
+          stopVuMeter();
+          if (e.error === 'network' || e.error === 'service-not-allowed' || e.error === 'language-not-supported') {
+            speechRecFailed = true;
+            if (el.liveTranscriptText) el.liveTranscriptText.textContent = 'Passo al microfono universale... tocca di nuovo.';
+          } else if (el.liveTranscriptText) {
+            el.liveTranscriptText.textContent = `Microfono: ${e.error}`;
+          }
+          setOrbState('idle', 'Pronto', 'Tocca per riprovare');
+        };
+
+        recognition.onend = () => {
+          recognitionStarting = false;
+          isListening = false;
+          stopVuMeter();
+          if (!isSpeaking) setOrbState('idle', 'Pronto', 'Tocca il reattore o usa LIVE');
+        };
+      }
+
+      function startListening() {
+        if (!recognition || speechRecFailed) {
+          startFallbackRecording();
+          return;
+        }
+        if (isListening || recognitionStarting) return;
+        stopSpeech();
+        try {
+          recognitionStarting = true;
+          recognition.start();
+        } catch {
+          recognitionStarting = false;
+          startFallbackRecording();
+        }
+      }
+
+      function stopListening() {
+        if (isRecordingFallback) {
+          stopFallbackRecording();
+          return;
+        }
+        try { recognition?.stop(); } catch {}
+        isListening = false;
+        recognitionStarting = false;
+        stopVuMeter();
+      }
+
+      function toggleMic() {
+        if (isListening) stopListening();
+        else startListening();
+      }
+
+      // Tab mobile
+      function setMobileTab(tab) {
+        const showChat = tab === 'chat';
+        el.chatPanel?.classList.toggle('hidden', !showChat);
+        el.chatPanel?.classList.toggle('flex', showChat);
+        el.controlPanel?.classList.toggle('hidden', showChat);
+        el.controlPanel?.classList.toggle('flex', !showChat);
+
+        if (el.tabChatBtn && el.tabPanelBtn) {
+          el.tabChatBtn.className = showChat
+            ? 'cursor-pointer rounded-xl bg-amberDim py-2 font-mono text-xs font-semibold text-amberGold transition'
+            : 'cursor-pointer rounded-xl py-2 font-mono text-xs font-medium text-slate-400 transition hover:text-white';
+          el.tabPanelBtn.className = !showChat
+            ? 'cursor-pointer rounded-xl bg-amberDim py-2 font-mono text-xs font-semibold text-amberGold transition'
+            : 'cursor-pointer rounded-xl py-2 font-mono text-xs font-medium text-slate-400 transition hover:text-white';
+        }
+      }
+
+      // Modale impostazioni
+      const toggleApiFields = () => {
+        const show = el.apiProvider?.value !== 'demo';
+        el.apiKeyGroup?.classList.toggle('hidden', !show);
+        el.apiKeyGroup?.classList.toggle('flex', show);
+      };
+
+      const openSettings = () => {
+        if (el.apiProvider) el.apiProvider.value = config.provider;
+        if (el.apiKeyInput) el.apiKeyInput.value = config.apiKey;
+        if (el.apiModelInput) el.apiModelInput.value = config.model;
+        if (el.elevenKeyInput) el.elevenKeyInput.value = config.elevenKey || '';
+        if (el.voiceRateInput) el.voiceRateInput.value = config.voiceRate || 1.0;
+        if (el.rateValue) el.rateValue.textContent = Number(config.voiceRate || 1.0).toFixed(2);
+        toggleApiFields();
+        el.settingsModal?.classList.remove('hidden');
+        el.settingsModal?.classList.add('flex');
+      };
+
+      const closeSettings = () => {
+        el.settingsModal?.classList.add('hidden');
+        el.settingsModal?.classList.remove('flex');
+      };
+
+      // Event listener
+      el.tabChatBtn?.addEventListener('click', () => setMobileTab('chat'));
+      el.tabPanelBtn?.addEventListener('click', () => setMobileTab('panel'));
+      el.settingsBtn?.addEventListener('click', openSettings);
+      el.modeBadgeBtn?.addEventListener('click', openSettings);
+      el.closeSettingsBtn?.addEventListener('click', closeSettings);
+      el.cancelSettingsBtn?.addEventListener('click', closeSettings);
+      el.apiProvider?.addEventListener('change', toggleApiFields);
+      el.voiceRateInput?.addEventListener('input', () => {
+        if (el.rateValue) el.rateValue.textContent = Number(el.voiceRateInput.value).toFixed(2);
+      });
+
+      el.settingsForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        config.provider = el.apiProvider?.value || 'gemini';
+        config.apiKey = el.apiKeyInput?.value.trim() || '';
+        config.model = el.apiModelInput?.value.trim() || 'gemini-3-flash-preview';
+        config.elevenKey = el.elevenKeyInput?.value.trim() || '';
+        config.voiceRate = Number(el.voiceRateInput?.value) || 1.0;
+        saveConfig();
+        updateModeBadge();
+        closeSettings();
+      });
+
+      el.ttsToggleBtn?.addEventListener('click', () => {
+        config.ttsEnabled = !config.ttsEnabled;
+        saveConfig();
+        updateAudioToggleUI();
+        if (!config.ttsEnabled) stopSpeech();
+      });
+
+      el.stopSpeechBtn?.addEventListener('click', stopSpeech);
+      el.handsFreeBtn?.addEventListener('click', () => {
+        handsFreeMode = !handsFreeMode;
+        updateHandsFreeUI();
+        if (handsFreeMode) startListening();
+        else stopListening();
+      });
+      el.exitHandsFreeBtn?.addEventListener('click', () => {
+        handsFreeMode = false;
+        updateHandsFreeUI();
+        stopListening();
+      });
+      el.forceListenBtn?.addEventListener('click', startListening);
+      el.micBtn?.addEventListener('click', toggleMic);
+      el.plasmaOrb?.addEventListener('click', toggleMic);
+      el.testVoiceBtn?.addEventListener('click', () => speakText('Ciao Davide, sono Jarvis. Sintesi vocale attiva.'));
+      el.dismissFileBanner?.addEventListener('click', () => el.fileProtocolBanner?.classList.add('hidden'));
+
+      el.chatForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = el.userInput?.value || '';
+        if (el.userInput) el.userInput.value = '';
+        handleUserMessage(val);
+      });
+
+      el.noteForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = el.noteInput?.value.trim();
+        if (!val) return;
+        notes.unshift(val);
+        localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+        if (el.noteInput) el.noteInput.value = '';
+        renderNotes();
+      });
+
+      document.querySelectorAll('.quick-cmd').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (window.innerWidth < 1024) setMobileTab('chat');
+          handleUserMessage(btn.dataset.quick);
+        });
+      });
+
+      window.addEventListener('resize', updateHandsFreeUI);
+
+      if (location.protocol === 'file:') {
+        el.fileProtocolBanner?.classList.remove('hidden');
+        el.fileProtocolBanner?.classList.add('flex');
+      }
+
+      updateModeBadge();
+      updateAudioToggleUI();
+      updateHandsFreeUI();
+      renderNotes();
+      renderMessages();
+    })();
+  </script>
+</body>
+</html>
