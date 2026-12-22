@@ -1009,16 +1009,6 @@
         // così Opera, Safari/iPhone e Firefox chiedono subito il permesso e funzionano sempre.
         startFallbackRecording();
       }
-        if (isListening || recognitionStarting) return;
-        stopSpeech();
-        try {
-          recognitionStarting = true;
-          recognition.start();
-        } catch {
-          recognitionStarting = false;
-          startFallbackRecording();
-        }
-      }
 
       function stopListening() {
         if (isRecordingFallback) {
